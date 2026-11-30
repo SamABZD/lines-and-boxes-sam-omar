@@ -4,7 +4,7 @@
 # make clean  -> delete everything that was built
 
 CC = gcc
-CFLAGS = -Wall -Werror -g -std=c11 -Iinclude -c
+CFLAGS = -Wall -Werror -g -std=c11 -c
 OUTPUT = dotsboxes
 
 SOURCES = src/main.c src/board.c src/game.c src/input.c
@@ -14,21 +14,21 @@ OBJECTS = $(SOURCES:.c=.o)
 $(OUTPUT): $(OBJECTS)
 	$(CC) -o $@ $^
 
-src/main.o: src/main.c include/game.h include/board.h include/input.h
+src/main.o: src/main.c src/game.h src/board.h src/input.h
 	$(CC) $(CFLAGS) -o $@ $<
 
-src/board.o: src/board.c include/board.h
+src/board.o: src/board.c src/board.h
 	$(CC) $(CFLAGS) -o $@ $<
 
-src/game.o: src/game.c include/game.h include/board.h
+src/game.o: src/game.c src/game.h src/board.h
 	$(CC) $(CFLAGS) -o $@ $<
 
-src/input.o: src/input.c include/input.h include/board.h
+src/input.o: src/input.c src/input.h src/board.h
 	$(CC) $(CFLAGS) -o $@ $<
 
 # the Alpine VM has no C library to share, so we build one file with everything inside (-static)
-dots_and_boxes: $(SOURCES) include/board.h include/game.h include/input.h
-	$(CC) -Wall -Werror -std=c11 -Iinclude -static -o $@ $(SOURCES)
+dots_and_boxes: $(SOURCES) src/board.h src/game.h src/input.h
+	$(CC) -Wall -Werror -std=c11 -static -o $@ $(SOURCES)
 
 .PHONY: static clean
 
