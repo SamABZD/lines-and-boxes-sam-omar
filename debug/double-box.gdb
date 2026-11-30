@@ -1,7 +1,7 @@
 set pagination off
 set confirm off
 break game_play_turn if game->moves_played == 6
-run < tests/fixtures/double-box.in
+run < inputs/double-box.in
 printf "\nGDB: inspect the shared edge before A claims two boxes\n"
 print move
 set $state = game

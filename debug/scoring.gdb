@@ -1,7 +1,7 @@
 set pagination off
 set confirm off
 break game_play_turn if game->moves_played == 3
-run < tests/fixtures/scoring.in
+run < inputs/scoring.in
 printf "\nGDB: inspect the fourth move before B scores\n"
 print move
 print *game

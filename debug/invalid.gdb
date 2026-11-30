@@ -1,7 +1,7 @@
 set pagination off
 set confirm off
 break board_apply_move if move.r1 == 0 && move.c1 == 1 && move.r2 == 0 && move.c2 == 0
-run < tests/fixtures/invalid.in
+run < inputs/invalid.in
 printf "\nGDB: inspect a reversed duplicate before rejection\n"
 print move
 print board->horizontal[0][0]

@@ -17,10 +17,9 @@ Enter two neighboring dots as `row1 col1 row2 col2`. Rows go from 0 to 4 and col
 
 Each completed box is worth one point and gives the player another turn. One line can close two boxes. Invalid moves do not cost a turn. The game ends when all 20 boxes are taken.
 
-## Tests
+## Debugging
 
 ```sh
-make test
 gdb ./dotsboxes
 valgrind --leak-check=full ./dotsboxes
 ```
