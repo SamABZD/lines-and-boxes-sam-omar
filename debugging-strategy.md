@@ -1,6 +1,6 @@
 # Debugging strategy
 
-We debug on Linux (the Alpine VM), following Lecture 7.
+We debug on a normal Linux (Ubuntu), following Lecture 7. The Alpine VM only has the game, not GDB or Valgrind.
 
 ## 1. Compiler
 
