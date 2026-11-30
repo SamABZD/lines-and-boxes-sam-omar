@@ -21,8 +21,8 @@ Each completed box is worth one point and gives the player another turn. One lin
 
 ```sh
 make test
-make gdb
-make valgrind
+gdb ./dotsboxes
+valgrind --leak-check=full ./dotsboxes
 ```
 
 The checks and results are in the [debugging notes](debugging-strategy.md). The source and VM image are in the [Sprint 1 download](https://github.com/SamABZD/lines-and-boxes-sam-omar/releases/latest).

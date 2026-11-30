@@ -1,19 +1,94 @@
-# Debugging and testing
+# Debugging strategy
 
-Run these commands from the project folder on Linux with GDB and Valgrind installed.
+We followed the steps from Lecture 7 (Design and Debugging).
+Run everything on Linux (for example the Alpine VM), because GDB and Valgrind need Linux.
 
-```sh
-make test
-make gdb
-make valgrind < tests/fixtures/scoring.in
+## 1. Let the compiler find bugs first
+
+Our Makefile compiles with:
+
+```
+-Wall -Werror -g
 ```
 
-- The unit tests check input, board boundaries, scoring, and turn changes. The terminal tests replay seven cases, including both winners, a draw, and invalid moves.
-- In GDB, break before the move that finishes a box and watch the player's score. The scripts in `debug/` check one box, two boxes, and a repeated move. A repeated move must leave the board, scores, and turn unchanged.
-- Valgrind checks for memory errors and leaks and saves the output in `valgrind.txt`. The unit tests and all seven terminal cases were also run under Valgrind.
+- `-Wall` turns on the common warnings.
+- `-Werror` turns every warning into an error, so we can't ignore one.
+- `-g` adds debug info, so GDB can show our variables and line numbers.
 
-To replay the scoring check in GDB, run `gdb -q -batch -x debug/scoring.gdb ./dotsboxes`. The other scripts are `debug/double-box.gdb` and `debug/invalid.gdb`.
+The code compiles with no warnings.
 
-All seven terminal cases and all three GDB checks passed. Valgrind reported zero errors and no leaks. See the [test output](evidence/current-verification.txt) and the logs in `evidence/`.
+## 2. Test that the game follows the rules
 
-Two issues came up in the tests. Windows line endings caused a score comparison to fail, so the fixtures use LF. A GDB watchpoint also fired after the game state had gone out of scope, so the scripts remove their watchpoints before the program exits.
+```
+make test
+```
+
+- `test_runner` checks the board, the score and whose turn it is.
+- `tests/cli.sh` plays 7 full games from the files in `tests/fixtures/`:
+  a draw, A wins, B wins, one box, two boxes with one line, invalid moves, and empty input.
+
+## 3. GDB
+
+Start the game in GDB:
+
+```
+gdb ./dotsboxes
+```
+
+The commands we used:
+
+| Command | What it does |
+|---|---|
+| `break game_play_turn` | stop every time a move is played |
+| `break game_play_turn if game->moves_played == 3` | stop only at the 4th move (conditional breakpoint) |
+| `run < tests/fixtures/scoring.in` | run the game with moves from a file |
+| `next` / `step` | run one line (`step` also goes inside functions) |
+| `print move` / `print *game` | show the move, or the whole game struct |
+| `watch -l game->scores[1]` | stop when player B's score changes |
+| `backtrace` | show which functions called this one |
+| `finish` | run until the current function returns |
+
+Example: does completing a box give the point to the right player?
+
+1. `break game_play_turn if game->moves_played == 3`, then `run < tests/fixtures/scoring.in`
+2. `print *game`: B's score is 0 before the move.
+3. `watch -l game->scores[1]`, then `continue`: GDB stops when B's score becomes 1.
+4. `finish`, then `print *game`: B owns box (0,0) and it is still B's turn. Correct.
+
+We saved this check in `debug/scoring.gdb`, so it can be run again in one command:
+
+```
+gdb -q -batch -x debug/scoring.gdb ./dotsboxes
+```
+
+`debug/double-box.gdb` checks one line closing two boxes.
+`debug/invalid.gdb` checks that a repeated line changes nothing.
+
+## 4. Valgrind
+
+```
+valgrind --leak-check=full ./dotsboxes < tests/fixtures/full-game.in
+```
+
+Valgrind looks for memory errors (invalid reads/writes, uninitialised values) and leaks.
+Result for every game in `tests/fixtures/`: `ERROR SUMMARY: 0 errors`, and no leaks.
+Our game uses no `malloc`: the board is a fixed-size array.
+The output is saved in `evidence/valgrind-*.log`.
+
+## 5. Bugs we found (scientific debugging)
+
+For each bug: problem → hypothesis → experiment → fix → confirm.
+
+**Bug 1: a test failed on a correct game.**
+- Problem: the score test failed even though the game printed the right score.
+- Hypothesis: the test files were saved on Windows, so each line ends with `\r\n` and the extra `\r` breaks the comparison.
+- Experiment: look for `\r` at the end of the lines (`cat -A` shows it as `^M`).
+- Fix: save the test files with Linux line endings (`.gitattributes`).
+- Confirm: `make test` passes.
+
+**Bug 2: GDB stopped with an error at the end of the game.**
+- Problem: after the game ended, GDB stopped on our watchpoint and printed an error.
+- Hypothesis: the watched variable no longer exists when `main` returns, so GDB can't watch it anymore.
+- Experiment: `info breakpoints` after the last move: the watchpoint is still active.
+- Fix: `delete breakpoints` before letting the game finish.
+- Confirm: all 3 GDB scripts end with `PASS`.
