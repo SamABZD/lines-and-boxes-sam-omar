@@ -1,44 +1,49 @@
-CC = gcc
-CFLAGS = -std=c11 -Wall -Wextra -g
-CPPFLAGS = -Iinclude
+# Makefile for Dots and Boxes
+# make        -> build the game (dotsboxes)
+# make test   -> build and run the tests
+# make static -> build the game for the Alpine VM
+# make clean  -> delete everything that was built
 
-CORE = src/board.c src/input.c src/game.c
-SOURCES = src/main.c $(CORE)
-OBJECTS = $(SOURCES:.c=.o)
-HEADERS = include/board.h include/input.h include/game.h
+CC = gcc
+CFLAGS = -Wall -Werror -g -std=c11 -Iinclude -c
 OUTPUT = dotsboxes
 
+SOURCES = src/main.c src/board.c src/game.c src/input.c
+OBJECTS = $(SOURCES:.c=.o)
+
+# link all the .o files into the game
 $(OUTPUT): $(OBJECTS)
-	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+	$(CC) -o $@ $^
 
-src/%.o: src/%.c $(HEADERS) Makefile
-	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+src/main.o: src/main.c include/game.h include/board.h include/input.h
+	$(CC) $(CFLAGS) -o $@ $<
 
-.PHONY: test gdb valgrind static clean
+src/board.o: src/board.c include/board.h
+	$(CC) $(CFLAGS) -o $@ $<
 
-TESTS = tests/test_main.c tests/test_board.c tests/test_input.c tests/test_game.c
+src/game.o: src/game.c include/game.h include/board.h
+	$(CC) $(CFLAGS) -o $@ $<
 
-build/test_runner: $(TESTS) $(CORE:.c=.o) $(HEADERS) tests/test.h Makefile
-	@mkdir -p build
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) $(TESTS) $(CORE:.c=.o) $(LDLIBS) -o $@
+src/input.o: src/input.c include/input.h include/board.h
+	$(CC) $(CFLAGS) -o $@ $<
 
-test: $(OUTPUT) build/test_runner
-	./build/test_runner
+# the tests use every .o file except main.o
+TESTS = tests/test_main.c tests/test_board.c tests/test_game.c tests/test_input.c
+
+test_runner: $(TESTS) tests/test.h src/board.o src/game.o src/input.o
+	$(CC) -Wall -Werror -g -std=c11 -Iinclude -o $@ $(TESTS) src/board.o src/game.o src/input.o
+
+# the Alpine VM has no C library to share, so we build one file with everything inside (-static)
+dots_and_boxes: $(SOURCES) include/board.h include/game.h include/input.h
+	$(CC) -Wall -Werror -std=c11 -Iinclude -static -o $@ $(SOURCES)
+
+.PHONY: test static clean
+
+test: $(OUTPUT) test_runner
+	./test_runner
 	sh tests/cli.sh ./$(OUTPUT)
 
-gdb: $(OUTPUT)
-	gdb ./$(OUTPUT)
-
-valgrind: $(OUTPUT)
-	valgrind --leak-check=full --error-exitcode=1 --log-file=valgrind.txt ./$(OUTPUT)
-	@cat valgrind.txt
-
-# The VM uses a static copy of the game.
-static: build/static/dots_and_boxes
-
-build/static/dots_and_boxes: $(SOURCES) $(HEADERS) Makefile
-	@mkdir -p build/static
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -static $(SOURCES) $(LDLIBS) -o $@
+static: dots_and_boxes
 
 clean:
-	rm -f $(OBJECTS) $(OUTPUT) build/test_runner build/static/dots_and_boxes valgrind.txt
+	@rm -rf src/*.o $(OUTPUT) test_runner test_runner.dSYM dots_and_boxes valgrind.txt

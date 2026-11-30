@@ -10,3 +10,6 @@ build/
 *.zip
 project-history.bundle
 commit-history.txt
+/test_runner
+/dots_and_boxes
+*.dSYM/
