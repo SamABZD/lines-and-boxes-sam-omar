@@ -41,7 +41,7 @@ stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT HUP INT TERM
 tar -xzf "$cache/$rootfs" -C "$stage"
 mkdir -p "$stage/opt/dots-and-boxes"
-cp "$project/build/static/dots_and_boxes" "$stage/opt/dots-and-boxes/"
+cp "$project/dots_and_boxes" "$stage/opt/dots-and-boxes/"
 cp "$project/vm/init" "$stage/init"
 cp "$project/vm/inittab" "$stage/etc/inittab"
 chmod 755 "$stage/init" "$stage/opt/dots-and-boxes/dots_and_boxes"

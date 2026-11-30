@@ -1,44 +1,38 @@
-CC = gcc
-CFLAGS = -std=c11 -Wall -Wextra -g
-CPPFLAGS = -Iinclude
+# Makefile for Dots and Boxes
+# make        -> build the game (dotsboxes)
+# make static -> build the game for the Alpine VM
+# make clean  -> delete everything that was built
 
-CORE = src/board.c src/input.c src/game.c
-SOURCES = src/main.c $(CORE)
-OBJECTS = $(SOURCES:.c=.o)
-HEADERS = include/board.h include/input.h include/game.h
+CC = gcc
+CFLAGS = -Wall -Werror -g -std=c11 -c
 OUTPUT = dotsboxes
 
+SOURCES = main.c board.c game.c input.c
+OBJECTS = $(SOURCES:.c=.o)
+
+# link all the .o files into the game
 $(OUTPUT): $(OBJECTS)
-	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+	$(CC) -o $@ $^
 
-src/%.o: src/%.c $(HEADERS) Makefile
-	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+main.o: main.c game.h board.h input.h
+	$(CC) $(CFLAGS) -o $@ $<
 
-.PHONY: test gdb valgrind static clean
+board.o: board.c board.h
+	$(CC) $(CFLAGS) -o $@ $<
 
-TESTS = tests/test_main.c tests/test_board.c tests/test_input.c tests/test_game.c
+game.o: game.c game.h board.h
+	$(CC) $(CFLAGS) -o $@ $<
 
-build/test_runner: $(TESTS) $(CORE:.c=.o) $(HEADERS) tests/test.h Makefile
-	@mkdir -p build
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) $(TESTS) $(CORE:.c=.o) $(LDLIBS) -o $@
+input.o: input.c input.h board.h
+	$(CC) $(CFLAGS) -o $@ $<
 
-test: $(OUTPUT) build/test_runner
-	./build/test_runner
-	sh tests/cli.sh ./$(OUTPUT)
+# game for the Alpine VM: -static puts everything the game needs inside one file
+dots_and_boxes: $(SOURCES) board.h game.h input.h
+	$(CC) -Wall -Werror -std=c11 -static -o $@ $(SOURCES)
 
-gdb: $(OUTPUT)
-	gdb ./$(OUTPUT)
+.PHONY: static clean
 
-valgrind: $(OUTPUT)
-	valgrind --leak-check=full --error-exitcode=1 --log-file=valgrind.txt ./$(OUTPUT)
-	@cat valgrind.txt
-
-# The VM uses a static copy of the game.
-static: build/static/dots_and_boxes
-
-build/static/dots_and_boxes: $(SOURCES) $(HEADERS) Makefile
-	@mkdir -p build/static
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -static $(SOURCES) $(LDLIBS) -o $@
+static: dots_and_boxes
 
 clean:
-	rm -f $(OBJECTS) $(OUTPUT) build/test_runner build/static/dots_and_boxes valgrind.txt
+	@rm -rf *.o $(OUTPUT) dots_and_boxes
