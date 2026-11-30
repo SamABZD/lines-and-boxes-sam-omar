@@ -26,7 +26,7 @@ src/game.o: src/game.c src/game.h src/board.h
 src/input.o: src/input.c src/input.h src/board.h
 	$(CC) $(CFLAGS) -o $@ $<
 
-# the Alpine VM has no C library to share, so we build one file with everything inside (-static)
+# game for the Alpine VM: -static puts everything the game needs inside one file
 dots_and_boxes: $(SOURCES) src/board.h src/game.h src/input.h
 	$(CC) -Wall -Werror -std=c11 -static -o $@ $(SOURCES)
 
@@ -35,4 +35,4 @@ dots_and_boxes: $(SOURCES) src/board.h src/game.h src/input.h
 static: dots_and_boxes
 
 clean:
-	@rm -rf src/*.o $(OUTPUT) dots_and_boxes valgrind.txt
+	@rm -rf src/*.o $(OUTPUT) dots_and_boxes
