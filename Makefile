@@ -7,7 +7,7 @@ CC = gcc
 CFLAGS = -Wall -Werror -g -std=c11 -c
 OUTPUT = dotsboxes
 
-SOURCES = main.c board.c game.c input.c
+SOURCES = main.c board.c game.c input.c bot.c
 OBJECTS = $(SOURCES:.c=.o)
 
 # link all the .o files into the game
@@ -26,8 +26,11 @@ game.o: game.c game.h board.h
 input.o: input.c input.h board.h
 	$(CC) $(CFLAGS) -o $@ $<
 
+bot.o: bot.c bot.h board.h
+	$(CC) $(CFLAGS) -o $@ $<
+
 # game for the Alpine VM: -static puts everything the game needs inside one file
-dots_and_boxes: $(SOURCES) board.h game.h input.h
+dots_and_boxes: $(SOURCES) board.h game.h input.h bot.h
 	$(CC) -Wall -Werror -std=c11 -static -o $@ $(SOURCES)
 
 .PHONY: static clean
