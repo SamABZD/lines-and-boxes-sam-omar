@@ -1,29 +1,28 @@
-# Lines and Boxes
+# Dots and Boxes
 
-Sam and Omar, Sprint 1.
+Sam and Omar. A Dots and Boxes game in C, on a board of 4x5 boxes.
 
-This is a two-player terminal game written in C. The board has 4 rows and 5 columns of boxes.
-
-## Build and play
-
-Run these commands from the project folder on Linux with a C compiler and GNU Make.
+## Play
 
 ```sh
 make
 ./dotsboxes
 ```
 
-Enter two neighboring dots as `row1 col1 row2 col2`. Rows go from 0 to 4 and columns from 0 to 5. For example, `0 0 0 1` draws the top-left horizontal line.
+Choose `1` for two players, or `2` to play against the bot (you are A, the bot is B).
 
-Each completed box is worth one point and gives the player another turn. One line can close two boxes. Invalid moves do not cost a turn. The game ends when all 20 boxes are taken.
+To draw a line, type the two dots: `row1 col1 row2 col2`.
+Example: `0 0 0 1` draws the top-left line.
+
+Complete a box to get a point and play again. The player with the most boxes wins.
+
+## The bot
+
+On its turn the bot:
+1. takes a box if it can,
+2. otherwise draws a line that does not give us a box,
+3. if every line gives boxes away, draws the one that gives the fewest.
 
 ## Debugging
 
-```sh
-gdb ./dotsboxes
-valgrind --leak-check=full ./dotsboxes
-```
-
-The checks and results are in the [debugging notes](debugging-strategy.md). The source and VM image are in the [Sprint 1 download](https://github.com/SamABZD/lines-and-boxes-sam-omar/releases/latest).
-
-The [screenshots](evidence/screenshots/README.md) show startup and gameplay.
+See [debugging-strategy.md](debugging-strategy.md).
