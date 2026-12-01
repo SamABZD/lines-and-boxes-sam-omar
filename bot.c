@@ -44,6 +44,34 @@ static bool gives_a_box(const Board *board)
     return false;
 }
 
+/* Let player A take every box it can, one after the other, on this board.
+   Returns how many boxes A gets. */
+static int boxes_given_away(Board *board)
+{
+    Move moves[TOTAL_EDGES];
+    int total = 0;
+    bool took_one = true;
+
+    while (took_one) {
+        int count = free_moves(board, moves);
+
+        took_one = false;
+        for (int i = 0; i < count; i++) {
+            Board copy = *board;
+            unsigned claimed;
+
+            board_apply_move(&copy, moves[i], PLAYER_A, &claimed);
+            if (claimed > 0) {
+                *board = copy;
+                total += claimed;
+                took_one = true;
+                break;
+            }
+        }
+    }
+    return total;
+}
+
 Move bot_choose_move(const Board *board)
 {
     Move moves[TOTAL_EDGES];
@@ -69,5 +97,23 @@ Move bot_choose_move(const Board *board)
     if (safe_count > 0) {
         return safe[rand() % safe_count];
     }
-    return moves[0];
+
+    /* Rule 3: every line gives boxes away. Try each one and keep the line
+       that gives the fewest boxes to the other player (the smallest chain). */
+    Move best = moves[0];
+    int fewest = TOTAL_BOXES + 1;
+
+    for (int i = 0; i < count; i++) {
+        Board copy = *board;
+        unsigned claimed;
+        int given;
+
+        board_apply_move(&copy, moves[i], PLAYER_B, &claimed);
+        given = boxes_given_away(&copy);
+        if (given < fewest) {
+            fewest = given;
+            best = moves[i];
+        }
+    }
+    return best;
 }
