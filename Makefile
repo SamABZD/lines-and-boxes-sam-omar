@@ -14,7 +14,7 @@ OBJECTS = $(SOURCES:.c=.o)
 $(OUTPUT): $(OBJECTS)
 	$(CC) -o $@ $^
 
-main.o: main.c game.h board.h input.h
+main.o: main.c game.h board.h input.h bot.h
 	$(CC) $(CFLAGS) -o $@ $<
 
 board.o: board.c board.h
