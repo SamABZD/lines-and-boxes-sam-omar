@@ -1,6 +1,6 @@
 # Debugging strategy
 
-We debug on a normal Linux (Ubuntu), following Lecture 7. The Alpine VM only has the game, not GDB or Valgrind.
+We debug on Linux (Ubuntu).
 
 ## 1. Compiler
 
@@ -13,17 +13,21 @@ The Makefile uses `-Wall -Werror -g`:
 ```
 gdb ./dotsboxes
 (gdb) break game_play_turn
+(gdb) break bot_choose_move
 (gdb) run
 ```
 
-Then we play normally. Every time a move is played, GDB stops and we check:
-- `print move` → the move we typed
+Then we play normally. GDB stops at every move and we check:
+- `print move` → the move that was played
 - `print *game` → the board, scores and whose turn it is
-- `next` → run one line, then `print *game` again
+- `next` → run one line
+- `finish` → in `bot_choose_move`, shows the move the bot chose
 - `continue` → go to the next move
 
-What we checked: a completed box gives the point to the right player, the same player plays again,
-and a repeated or wrong move changes nothing.
+What we checked:
+- a completed box gives the point to the right player, and the same player plays again
+- a repeated or wrong move changes nothing
+- the bot only chooses lines that are not drawn yet, and takes a box when it can
 
 ## 3. Valgrind
 
@@ -31,4 +35,4 @@ and a repeated or wrong move changes nothing.
 valgrind --leak-check=full ./dotsboxes
 ```
 
-We played a full game. Result: `ERROR SUMMARY: 0 errors`, no memory leaks.
+We played a full game against the bot. Result: `ERROR SUMMARY: 0 errors`, no memory leaks.

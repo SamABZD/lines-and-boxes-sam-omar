@@ -6,5 +6,5 @@ mount -t proc proc /proc
 mount -t sysfs sysfs /sys
 exec </dev/console >/dev/console 2>&1
 export TERM=linux
-printf '\nAlpine Linux %s - Dots and Boxes Sprint 1\n' "$(cat /etc/alpine-release)"
+printf '\nAlpine Linux %s - Dots and Boxes Sprint 2\n' "$(cat /etc/alpine-release)"
 exec /sbin/init
