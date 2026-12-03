@@ -1,6 +1,6 @@
 # Debugging strategy
 
-We debug on Linux (Ubuntu).
+We debug on Linux (Alpine).
 
 ## 1. Compiler
 
