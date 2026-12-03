@@ -16,7 +16,7 @@ if [ "$(uname -m)" != x86_64 ]; then
     printf 'This VM builder targets x86_64 Linux.\n' >&2
     exit 1
 fi
-for tool in make cc tar cpio gzip sha256sum chroot; do
+for tool in cc tar cpio gzip sha256sum chroot; do
     command -v "$tool" >/dev/null || { printf 'Missing tool: %s\n' "$tool" >&2; exit 1; }
 done
 mkdir -p "$output" "$cache"
@@ -35,13 +35,12 @@ fetch() {
 fetch "$base/$rootfs" "$rootfs"
 fetch "$base/netboot/vmlinuz-virt" vmlinuz-virt
 (cd "$cache" && sha256sum -c "$project/vm/sources.sha256")
-make -C "$project" static
 
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT HUP INT TERM
 tar -xzf "$cache/$rootfs" -C "$stage"
 mkdir -p "$stage/opt/dots-and-boxes"
-cp "$project/dots_and_boxes" "$stage/opt/dots-and-boxes/"
+cc -std=c11 -static -o "$stage/opt/dots-and-boxes/dots_and_boxes" "$project"/*.c
 cp "$project/vm/init" "$stage/init"
 cp "$project/vm/inittab" "$stage/etc/inittab"
 chmod 755 "$stage/init" "$stage/opt/dots-and-boxes/dots_and_boxes"

@@ -1,6 +1,5 @@
 # Makefile for Dots and Boxes
 # make        -> build the game (dotsboxes)
-# make static -> build the game for the Alpine VM
 # make clean  -> delete everything that was built
 
 CC = gcc
@@ -29,13 +28,6 @@ input.o: input.c input.h board.h
 bot.o: bot.c bot.h board.h
 	$(CC) $(CFLAGS) -o $@ $<
 
-# game for the Alpine VM: -static puts everything the game needs inside one file
-dots_and_boxes: $(SOURCES) board.h game.h input.h bot.h
-	$(CC) -Wall -Werror -std=c11 -static -o $@ $(SOURCES)
-
-.PHONY: static clean
-
-static: dots_and_boxes
-
+.PHONY: clean
 clean:
-	@rm -rf *.o $(OUTPUT) dots_and_boxes
+	@rm -rf *.o $(OUTPUT)
