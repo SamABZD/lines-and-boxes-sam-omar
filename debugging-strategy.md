@@ -1,6 +1,6 @@
 # Debugging strategy
 
-We debug on Linux (Ubuntu).
+We debug on Linux (Alpine).
 
 ## 1. Compiler
 
@@ -32,7 +32,7 @@ What we checked:
 ## 3. Valgrind
 
 ```
-valgrind --leak-check=full ./dotsboxes
+valgrind ./dotsboxes
 ```
 
 We played a full game against the bot. Result: `ERROR SUMMARY: 0 errors`, no memory leaks.
